@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BolnaCallCard } from "@/components/BolnaCallCard";
 
 export const metadata: Metadata = {
   title: "Saarthi Embed Demo",
-  description: "A local page that embeds the Saarthi widget with a single script tag.",
+  description: "A local page that embeds the Saarthi Realtime widget with a single script tag.",
 };
 
 export default function EmbedTestPage() {
@@ -17,12 +18,13 @@ export default function EmbedTestPage() {
           <h1 className="text-5xl font-black leading-tight">A normal page with one script tag.</h1>
           <p className="mt-5 max-w-xl text-lg leading-8 text-[#586476]">
             Move your cursor over a control, open the Saarthi widget, press the mic,
-            and ask what it is or what to do next. The page sends browser audio and
-            safe context to the website backend.
+            and ask what it is or what to do next. The backend brokers a short
+            Realtime session; the browser streams voice over WebRTC.
           </p>
           <div className="mt-8 rounded-[8px] border border-[#172033]/10 bg-white p-4 shadow-sm">
             <code className="text-sm text-emerald-800">{`<script src="/widget.js" data-site-id="demo" async></script>`}</code>
           </div>
+          <BolnaCallCard />
         </div>
 
         <div className="my-auto rounded-[8px] border border-[#172033]/10 bg-white p-5 shadow-xl">
