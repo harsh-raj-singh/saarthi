@@ -1,381 +1,198 @@
-"use client";
-
-import {
-  ArrowRight,
-  BadgeCheck,
-  Brain,
-  Code2,
-  Compass,
-  Copy,
-  Globe2,
-  Mic2,
-  MousePointer2,
-  Play,
-  ShieldCheck,
-  Sparkles,
-  Volume2,
-  Waves,
-} from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-
-const flow = [
-  { label: "Widget mic", detail: "Records a short browser voice turn.", icon: Mic2, tone: "text-emerald-700" },
-  { label: "OpenAI ASR", detail: "Transcribes English, Hindi, or Hinglish.", icon: Waves, tone: "text-cyan-700" },
-  { label: "OpenAI mini", detail: "The backend reasons over page context.", icon: Brain, tone: "text-violet-700" },
-  { label: "OpenAI TTS", detail: "Speaks the answer back naturally.", icon: Volume2, tone: "text-rose-700" },
-];
-
-const sampleExplanations = [
-  "That button takes you to traveler details. Press it only after the trip options look right.",
-  "This field is for a destination, like a city or airport. You can type the place you want to visit.",
-  "That filter narrows the page. Turn it on if you only want flexible choices.",
-  "This looks like the next step. Review the details above it first, then continue.",
-];
+import Link from "next/link";
+import { CopySnippetButton } from "@/components/CopySnippetButton";
 
 const snippet = `<script
-  src="https://your-domain.com/widget.js"
-  data-site-id="your_site_id"
+  src="https://your-saarthi.app/widget.js"
+  data-site-id="your-site"
   async
 ></script>`;
 
-export function SaarthiHome() {
-  const [step, setStep] = useState(0);
-  const [cursor, setCursor] = useState({ x: 70, y: 54 });
-  const [copied, setCopied] = useState(false);
+const abilities = [
+  {
+    number: "01",
+    title: "Understands the visible page",
+    copy: "Saarthi reads titles, headings, helpful text, and the controls currently in view—without a site-specific flow.",
+  },
+  {
+    number: "02",
+    title: "Points to the right place",
+    copy: "Ask “Where is account settings?” and the relevant control scrolls into view with a clear visual spotlight.",
+  },
+  {
+    number: "03",
+    title: "Acts only with permission",
+    copy: "Focusing and highlighting are instant. Clicking or filling always pauses for a clear confirmation.",
+  },
+];
 
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      setStep((value) => (value + 1) % flow.length);
-      setCursor((value) => ({
-        x: value.x > 68 ? 30 : value.x + 16,
-        y: value.y > 58 ? 34 : value.y + 10,
-      }));
-    }, 1800);
+const steps = [
+  ["Add one script", "Drop the embed before the closing body tag. No framework adapter is required."],
+  ["Saarthi maps the view", "On a voice turn, it creates a compact, privacy-aware snapshot of the visible interface."],
+  ["The user talks naturally", "Saarthi answers in English, Hindi, or Hinglish and can guide the page in real time."],
+];
 
-    return () => window.clearInterval(interval);
-  }, []);
-
-  const ActiveIcon = flow[step].icon;
-  const explanation = sampleExplanations[step];
-
-  const bars = useMemo(
-    () =>
-      Array.from({ length: 30 }, (_, index) => ({
-        id: index,
-        height: 20 + ((index * 13 + step * 19) % 64),
-      })),
-    [step],
-  );
-
-  async function copySnippet() {
-    await navigator.clipboard.writeText(snippet);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1300);
-  }
-
+function ArrowIcon() {
   return (
-    <main className="min-h-screen bg-[#f6f8fb] text-[#172033]">
-      <section className="border-b border-[#172033]/10 bg-[linear-gradient(180deg,#ffffff_0%,#f6f8fb_100%)]">
-        <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
-          <a className="flex items-center gap-3" href="#top" aria-label="Saarthi home">
-            <span className="grid h-10 w-10 place-items-center rounded-[8px] bg-[#172033] text-sm font-black text-[#d9f99d]">
-              S
-            </span>
-            <span>
-              <span className="block text-sm font-black uppercase tracking-[0.16em]">
-                Saarthi
-              </span>
-              <span className="block text-xs text-[#647084]">voice web guide</span>
-            </span>
-          </a>
+    <svg aria-hidden="true" viewBox="0 0 20 20">
+      <path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+    </svg>
+  );
+}
 
-          <nav className="hidden items-center gap-2 md:flex" aria-label="Primary navigation">
-            <a className="nav-link" href="#flow">
-              Flow
-            </a>
-            <a className="nav-link" href="#cost">
-              Cost
-            </a>
-            <a className="nav-link" href="#embed">
-              Embed
-            </a>
-          </nav>
+function MicIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Z" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+      <path d="M19 11a7 7 0 0 1-14 0M12 18v3M8 21h8" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+    </svg>
+  );
+}
 
-          <a className="icon-command" href="/embed-test">
-            <Play size={17} aria-hidden="true" />
-            <span>Open demo</span>
-          </a>
-        </header>
+export function SaarthiHome() {
+  return (
+    <main>
+      <nav className="nav shell" aria-label="Main navigation">
+        <Link className="brand" href="/" aria-label="Saarthi home">
+          <span className="brand-mark">S</span>
+          <span>Saarthi</span>
+        </Link>
+        <div className="nav-links">
+          <a href="#capabilities">Capabilities</a>
+          <a href="#install">Install</a>
+          <Link className="nav-cta" href="/embed-test">Try the demo <ArrowIcon /></Link>
+        </div>
+      </nav>
 
-        <div
-          id="top"
-          className="mx-auto grid min-h-[calc(100vh-82px)] w-full max-w-7xl items-center gap-8 px-5 pb-10 sm:px-8 lg:grid-cols-[0.86fr_1.14fr]"
-        >
-          <div className="max-w-2xl">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-[8px] border border-emerald-700/15 bg-white px-3 py-2 text-sm font-bold text-emerald-900 shadow-sm">
-              <BadgeCheck size={17} aria-hidden="true" />
-              Single script tag. In-page voice. No phone provider.
+      <section className="hero shell">
+        <div className="hero-copy">
+          <div className="eyebrow"><span /> One copilot. Any interface.</div>
+          <h1>Let people <em>talk</em> to your website.</h1>
+          <p>
+            Saarthi understands what is visible, explains what the page does,
+            and guides people to the right control—in natural conversation.
+          </p>
+          <div className="hero-actions">
+            <Link className="button primary" href="/embed-test">Talk to a live page <ArrowIcon /></Link>
+            <a className="button quiet" href="#install">See the embed <span>↓</span></a>
+          </div>
+          <div className="trust-line">
+            <span><b>01</b> script tag</span>
+            <span><b>0</b> site-specific flows</span>
+            <span><b>3</b> languages</span>
+          </div>
+        </div>
+
+        <div className="hero-stage" aria-label="Illustration of Saarthi guiding a website">
+          <div className="stage-glow" />
+          <div className="browser">
+            <div className="browser-bar">
+              <div className="traffic"><i /><i /><i /></div>
+              <div className="address"><span>◇</span> atlas.travel/explore</div>
+              <span className="browser-menu">•••</span>
             </div>
-            <h1 className="text-5xl font-black leading-[0.95] tracking-normal text-[#111827] sm:text-6xl lg:text-7xl">
-              Saarthi
-            </h1>
-            <p className="mt-5 max-w-xl text-lg leading-8 text-[#4b5565]">
-              A voice assistant for people who get stuck on websites. They press a
-              floating mic, ask what something means, and hear a simple answer without
-              leaving the page.
-            </p>
-
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a className="hero-action" href="/embed-test">
-                <Compass size={18} aria-hidden="true" />
-                <span>Try the live widget</span>
-              </a>
-              <a className="hero-action secondary" href="#embed">
-                <Code2 size={18} aria-hidden="true" />
-                <span>Get script tag</span>
-              </a>
-            </div>
-
-            <div className="mt-8 grid max-w-xl grid-cols-3 gap-3">
-              {[
-                ["0", "call providers"],
-                ["2", "languages"],
-                ["1", "script tag"],
-              ].map(([value, label]) => (
-                <div
-                  key={label}
-                  className="rounded-[8px] border border-[#172033]/10 bg-white p-4 shadow-sm"
-                >
-                  <div className="text-2xl font-black text-[#172033]">{value}</div>
-                  <div className="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-[#6b7280]">
-                    {label}
-                  </div>
-                </div>
-              ))}
+            <div className="browser-body">
+              <div className="demo-nav"><strong>ATLAS</strong><span>Discover &nbsp; Trips &nbsp; Saved</span><i /></div>
+              <div className="demo-copy">
+                <span>YOUR NEXT JOURNEY</span>
+                <h2>Find somewhere<br />worth remembering.</h2>
+                <div className="fake-lines"><i /><i /></div>
+              </div>
+              <div className="search-row">
+                <div><small>WHERE</small><strong>Kyoto, Japan</strong></div>
+                <div><small>WHEN</small><strong>Oct 12—18</strong></div>
+                <button>Explore stays</button>
+              </div>
+              <div className="spotlight"><span>Here it is</span></div>
             </div>
           </div>
-
-          <div className="tool-shell">
-            <div className="tool-topbar">
-              <div className="flex items-center gap-2">
-                <span className="h-3 w-3 rounded-full bg-[#ef4444]" />
-                <span className="h-3 w-3 rounded-full bg-[#f59e0b]" />
-                <span className="h-3 w-3 rounded-full bg-[#22c55e]" />
-              </div>
-              <span className="text-xs font-bold text-[#647084]">saarthi live page</span>
+          <div className="voice-card">
+            <div className="voice-top">
+              <span className="voice-mark">S</span>
+              <div><strong>Saarthi</strong><small><i /> listening</small></div>
+              <span className="wave"><i /><i /><i /><i /><i /></span>
             </div>
-
-            <div className="grid gap-4 p-4 lg:grid-cols-[1fr_270px]">
-              <div className="relative min-h-[460px] overflow-hidden rounded-[8px] border border-[#172033]/10 bg-white">
-                <div
-                  className="h-44 w-full bg-cover bg-center"
-                  role="img"
-                  aria-label="Person using a laptop with a website workflow"
-                  style={{
-                    backgroundImage:
-                      "url(https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&q=78)",
-                  }}
-                />
-                <div className="grid gap-4 p-5">
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <div className="text-xs font-black uppercase tracking-[0.16em] text-emerald-700">
-                        Travel checkout
-                      </div>
-                      <h2 className="mt-2 text-2xl font-black">Book your trip</h2>
-                    </div>
-                    <span className="rounded-[8px] bg-[#ecfeff] px-3 py-2 text-xs font-black text-[#155e75]">
-                      voice help on
-                    </span>
-                  </div>
-
-                  <label className="block">
-                    <span className="mb-2 block text-sm font-black">Destination</span>
-                    <input
-                      className="h-12 w-full rounded-[8px] border border-[#172033]/15 px-3 outline-none"
-                      placeholder="City or airport"
-                      readOnly
-                    />
-                  </label>
-
-                  <div className="grid gap-3 sm:grid-cols-3">
-                    {["Flexible dates", "Direct flights", "Refundable"].map((label, index) => (
-                      <button
-                        key={label}
-                        className={`min-h-28 rounded-[8px] border p-4 text-left transition ${
-                          index === step % 3
-                            ? "border-emerald-500 bg-emerald-50"
-                            : "border-[#172033]/10 bg-[#f8fafc]"
-                        }`}
-                        type="button"
-                      >
-                        <span className="block text-sm font-black">{label}</span>
-                        <span className="mt-2 block text-xs leading-5 text-[#647084]">
-                          Narrows the search before results appear.
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="rounded-[8px] border border-[#172033]/10 bg-[#f8fafc] p-4">
-                    <div className="flex items-center justify-between gap-4">
-                      <span className="text-sm font-black">Traveler details</span>
-                      <button className="inline-flex items-center gap-2 rounded-[8px] bg-[#172033] px-3 py-2 text-sm font-black text-white">
-                        Continue
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  className="pointer-events-none absolute grid h-12 w-12 place-items-center rounded-full border-2 border-emerald-500 bg-white/70 text-emerald-700 shadow-[0_0_0_12px_rgba(34,197,94,.13)] transition-all duration-700"
-                  style={{ left: `${cursor.x}%`, top: `${cursor.y}%` }}
-                >
-                  <MousePointer2 size={20} aria-hidden="true" />
-                </div>
-              </div>
-
-              <aside className="grid content-start gap-3 rounded-[8px] border border-[#172033]/10 bg-[#172033] p-4 text-white">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-black">Voice loop</span>
-                  <ActiveIcon className={flow[step].tone} size={20} aria-hidden="true" />
-                </div>
-
-                {flow.map((item, index) => {
-                  const Icon = item.icon;
-                  return (
-                    <div
-                      key={item.label}
-                      className={`rounded-[8px] border p-3 transition ${
-                        index === step
-                          ? "border-[#d9f99d]/50 bg-white/12"
-                          : "border-white/10 bg-white/5"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="grid h-9 w-9 place-items-center rounded-[8px] bg-white text-[#172033]">
-                          <Icon className={item.tone} size={18} aria-hidden="true" />
-                        </span>
-                        <span className="text-sm font-bold">{item.label}</span>
-                      </div>
-                      <p className="mt-2 text-xs leading-5 text-white/65">{item.detail}</p>
-                    </div>
-                  );
-                })}
-
-                <div className="mt-1 rounded-[8px] bg-[#f6f8fb] p-4 text-[#172033]">
-                  <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.14em] text-emerald-700">
-                    <Sparkles size={15} aria-hidden="true" />
-                    spoken back
-                  </div>
-                  <p className="mt-3 text-sm leading-6">{explanation}</p>
-                </div>
-
-                <div className="flex h-24 items-end gap-1 rounded-[8px] bg-white/7 px-3 py-4">
-                  {bars.map((bar) => (
-                    <span
-                      key={bar.id}
-                      className="flex-1 rounded-full bg-[#d9f99d] transition-all duration-500"
-                      style={{ height: `${bar.height}%` }}
-                    />
-                  ))}
-                </div>
-              </aside>
-            </div>
+            <p>“The search button is at the bottom right of the form. I&apos;ve highlighted it for you.”</p>
+            <button aria-label="Voice conversation active"><MicIcon /></button>
           </div>
+          <div className="speech-chip">Where do I search?</div>
         </div>
       </section>
 
-      <section id="flow" className="mx-auto grid w-full max-w-7xl gap-6 px-5 py-16 sm:px-8 lg:grid-cols-4">
-        {[
-          [Mic2, "In-page voice", "The user presses the floating mic and speaks directly inside the website."],
-          [Waves, "OpenAI speech", "OpenAI handles transcription and spoken audio, so there is no local model warmup."],
-          [Brain, "Plain guidance", "OpenAI uses the transcript plus safe page context to explain or verbally navigate."],
-          [Globe2, "Reusable embed", "The public widget is isolated in Shadow DOM and works from one script tag."],
-        ].map(([Icon, title, body]) => (
-          <article key={String(title)} className="rounded-[8px] border border-[#172033]/10 bg-white p-5 shadow-sm">
-            <Icon className="text-emerald-700" size={24} aria-hidden="true" />
-            <h2 className="mt-5 text-lg font-black">{title as string}</h2>
-            <p className="mt-3 text-sm leading-6 text-[#586476]">{body as string}</p>
-          </article>
-        ))}
-      </section>
+      <div className="ticker" aria-hidden="true">
+        <div>EXPLAIN <i /> LOCATE <i /> HIGHLIGHT <i /> FOCUS <i /> CLICK WITH PERMISSION <i /> ENGLISH <i /> हिंदी <i /> HINGLISH <i /> EXPLAIN <i /> LOCATE <i /> HIGHLIGHT</div>
+      </div>
 
-      <section id="cost" className="border-y border-[#172033]/10 bg-white">
-        <div className="mx-auto grid w-full max-w-7xl gap-6 px-5 py-16 sm:px-8 lg:grid-cols-[0.8fr_1.2fr]">
+      <section className="section shell" id="capabilities">
+        <div className="section-heading">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-[8px] bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-900">
-              <ShieldCheck size={17} aria-hidden="true" />
-              Simple production shape
-            </div>
-            <h2 className="mt-5 text-4xl font-black leading-tight">One website backend. No voice worker.</h2>
-            <p className="mt-4 text-base leading-7 text-[#586476]">
-              The Next.js app serves the website, widget, and the complete OpenAI voice
-              request. Transcription, reasoning, and speech all run through the same
-              OpenAI API key, so local model setup disappears.
-            </p>
+            <span className="kicker">Built for the whole web</span>
+            <h2>Context without<br />the configuration.</h2>
           </div>
-
-          <div className="grid gap-3 sm:grid-cols-3">
-            {[
-              ["No Twilio", "No phone numbers, calls, or telecom compliance for this version."],
-              ["No workers", "No Parakeet, Piper, Python service, model download, or CPU warmup."],
-              ["Paid OpenAI", "You only pay for OpenAI transcription, reasoning, and speech."],
-            ].map(([title, body]) => (
-              <div key={title} className="rounded-[8px] border border-[#172033]/10 bg-[#f8fafc] p-5">
-                <h3 className="text-base font-black">{title}</h3>
-                <p className="mt-3 text-sm leading-6 text-[#586476]">{body}</p>
+          <p>
+            The first phase stays intentionally lean. Saarthi learns from the
+            page in front of the user instead of requiring a hand-authored map.
+          </p>
+        </div>
+        <div className="ability-grid">
+          {abilities.map((ability) => (
+            <article className="ability" key={ability.number}>
+              <span>{ability.number}</span>
+              <div className={`ability-visual visual-${ability.number}`}>
+                {ability.number === "01" && <><i /><i /><i /><b>Recognized</b></>}
+                {ability.number === "02" && <><i /><b>Account settings</b></>}
+                {ability.number === "03" && <><b>Click “Continue”?</b><i>Allow</i><i>Cancel</i></>}
               </div>
-            ))}
-          </div>
+              <h3>{ability.title}</h3>
+              <p>{ability.copy}</p>
+            </article>
+          ))}
         </div>
       </section>
 
-      <section id="embed" className="bg-[#172033] text-white">
-        <div className="mx-auto grid w-full max-w-7xl gap-8 px-5 py-16 sm:px-8 lg:grid-cols-[0.8fr_1.2fr]">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-[8px] bg-white/10 px-3 py-2 text-sm font-bold text-[#d9f99d]">
-              <Sparkles size={17} aria-hidden="true" />
-              Embed in seconds
-            </div>
-            <h2 className="mt-5 text-4xl font-black leading-tight">Add Saarthi to any site you control.</h2>
-            <p className="mt-4 text-base leading-7 text-white/70">
-              Put the script before the closing body tag. The widget records short voice
-              turns, sends safe page context to your backend, and plays the answer back.
+      <section className="install-section" id="install">
+        <div className="shell install-grid">
+          <div className="install-copy">
+            <span className="kicker light">Deliberately small</span>
+            <h2>One script.<br />That&apos;s the setup.</h2>
+            <p>
+              Host Saarthi once and use it across sites. The widget lives in an
+              isolated Shadow DOM, so the host page keeps its own design.
             </p>
-            <div className="mt-6 flex gap-3">
-              <a className="dark-action" href="/embed-test">
-                <Mic2 size={18} aria-hidden="true" />
-                <span>Launch demo</span>
-              </a>
-              <a className="dark-action muted" href="https://github.com/harsh-raj-singh/saarthi">
-                <ArrowRight size={18} aria-hidden="true" />
-                <span>GitHub</span>
-              </a>
-            </div>
+            <Link className="text-link" href="/embed-test">Open the interactive demo <ArrowIcon /></Link>
           </div>
-
-          <div className="rounded-[8px] border border-white/12 bg-[#0d1320] p-4 shadow-2xl">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <span className="text-sm font-black text-white/80">script tag</span>
-              <button className="copy-button" type="button" onClick={copySnippet}>
-                <Copy size={16} aria-hidden="true" />
-                <span>{copied ? "Copied" : "Copy"}</span>
-              </button>
-            </div>
-            <pre className="overflow-x-auto rounded-[8px] bg-black/35 p-4 text-sm leading-7 text-[#d9f99d]">
-              <code>{snippet}</code>
-            </pre>
+          <div className="code-card">
+            <div className="code-top"><span>HTML</span><CopySnippetButton text={snippet} /></div>
+            <pre><code>{snippet}</code></pre>
+            <div className="code-note"><span>✓</span> Framework-agnostic · responsive · keyboard accessible</div>
           </div>
         </div>
       </section>
 
-      <footer className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-5 py-8 text-sm text-[#647084] sm:px-8 md:flex-row md:items-center md:justify-between">
-        <span>Saarthi is MIT licensed and built for privacy-first voice assistance.</span>
-        <a className="inline-flex items-center gap-2 font-black text-[#172033]" href="https://github.com/harsh-raj-singh/saarthi">
-          <span>GitHub repo</span>
-          <ArrowRight size={16} aria-hidden="true" />
-        </a>
+      <section className="section shell process">
+        <span className="kicker">How it works</span>
+        <div className="process-grid">
+          {steps.map(([title, copy], index) => (
+            <article key={title}>
+              <span>0{index + 1}</span>
+              <h3>{title}</h3>
+              <p>{copy}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="closing shell">
+        <div>
+          <span className="kicker light">A clearer web, by voice</span>
+          <h2>Make every interface<br /><em>feel obvious.</em></h2>
+        </div>
+        <Link className="button gold" href="/embed-test">Try Saarthi now <ArrowIcon /></Link>
+      </section>
+
+      <footer className="shell">
+        <Link className="brand" href="/"><span className="brand-mark">S</span><span>Saarthi</span></Link>
+        <p>Website guidance that speaks human.</p>
+        <span>© {new Date().getFullYear()} Saarthi</span>
       </footer>
     </main>
   );
