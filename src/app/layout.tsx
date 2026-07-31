@@ -19,9 +19,22 @@ const rajdhani = Rajdhani({
 });
 
 export const metadata: Metadata = {
-  title: "RailSeva × Saarthi — Live Voice Booking Demo",
+  title: "Saarthi — Talk to Any Website",
   description:
-    "A synchronized English and Hindi voice-guided train booking experience powered by Bolna and Cartesia.",
+    "A website-agnostic voice copilot that understands visible interfaces, explains pages, and guides people to the right control.",
+  metadataBase: new URL(process.env.SAARTHI_SITE_URL || "http://localhost:3000"),
+  openGraph: {
+    title: "Saarthi — Talk to Any Website",
+    description: "One script gives any website a natural voice interface.",
+    type: "website",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Saarthi highlighting a control on a website" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Saarthi — Talk to Any Website",
+    description: "One script gives any website a natural voice interface.",
+    images: ["/og.png"],
+  },
 };
 
 export default function RootLayout({

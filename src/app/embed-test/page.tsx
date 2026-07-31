@@ -1,108 +1,103 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BolnaCallCard } from "@/components/BolnaCallCard";
+import Script from "next/script";
 
 export const metadata: Metadata = {
-  title: "Saarthi Embed Demo",
-  description: "A local page that embeds the Saarthi Realtime widget with a single script tag.",
+  title: "Interactive Demo — Saarthi",
+  description: "Talk to a realistic page and see Saarthi understand and guide its visible interface.",
 };
+
+const filters = ["Design", "Engineering", "Marketing", "Operations"];
 
 export default function EmbedTestPage() {
   return (
-    <main className="min-h-screen bg-[#f7f4ee] text-[#172033]">
-      <section className="mx-auto grid min-h-screen w-full max-w-6xl gap-8 px-5 py-8 sm:px-8 lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="flex flex-col justify-center">
-          <Link className="mb-8 inline-flex w-fit items-center rounded-[8px] bg-white px-3 py-2 text-sm font-black shadow-sm" href="/">
-            Saarthi demo
-          </Link>
-          <h1 className="text-5xl font-black leading-tight">A normal page with one script tag.</h1>
-          <p className="mt-5 max-w-xl text-lg leading-8 text-[#586476]">
-            Move your cursor over a control, open the Saarthi widget, press the mic,
-            and ask what it is or what to do next. The backend brokers a short
-            Realtime session; the browser streams voice over WebRTC.
-          </p>
-          <div className="mt-8 rounded-[8px] border border-[#172033]/10 bg-white p-4 shadow-sm">
-            <code className="text-sm text-emerald-800">{`<script src="/widget.js" data-site-id="demo" async></script>`}</code>
-          </div>
-          <BolnaCallCard />
+    <main className="min-h-screen bg-[#eef2f6] text-[#162132]">
+      <header className="border-b border-[#162132]/8 bg-white/80 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+          <Link className="text-sm font-black" href="/">← Back to Saarthi</Link>
+          <span className="rounded-full bg-[#e8f7ee] px-3 py-1.5 text-[11px] font-black text-[#28764a]">Live embed</span>
         </div>
+      </header>
 
-        <div className="my-auto rounded-[8px] border border-[#172033]/10 bg-white p-5 shadow-xl">
-          <div className="flex items-center justify-between border-b border-[#172033]/10 pb-4">
-            <div>
-              <div className="text-xs font-black uppercase tracking-[0.16em] text-emerald-700">
-                Acme Travel
-              </div>
-              <h2 className="mt-1 text-2xl font-black">Book your trip</h2>
-            </div>
-            <button className="rounded-[8px] bg-[#fef3c7] px-3 py-2 text-sm font-black text-[#92400e]" type="button">
-              Need help?
-            </button>
+      <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 lg:grid-cols-[310px_1fr]">
+        <aside className="lg:sticky lg:top-8 lg:self-start">
+          <span className="text-[11px] font-black uppercase tracking-[.16em] text-[#e8633f]">Try it yourself</span>
+          <h1 className="mt-4 text-4xl font-black leading-[1.02] tracking-[-.05em]">This is an ordinary page.</h1>
+          <p className="mt-5 text-sm leading-7 text-[#667181]">
+            Press the Saarthi mic in the corner and ask what this page does,
+            where the search field is, or to click a team filter.
+          </p>
+          <div className="mt-7 rounded-2xl border border-[#162132]/8 bg-white p-4 shadow-sm">
+            <strong className="text-xs">Good things to ask</strong>
+            <ul className="mt-3 grid gap-2 text-xs leading-5 text-[#667181]">
+              <li>“What can I do on this page?”</li>
+              <li>“Where do I search for people?”</li>
+              <li>“Show me the engineering filter.”</li>
+              <li>“Click the marketing filter.”</li>
+            </ul>
           </div>
+          <p className="mt-4 text-[10px] leading-5 text-[#8b94a1]">
+            Clicking or filling waits for your confirmation inside the widget.
+          </p>
+        </aside>
 
-          <div className="grid gap-5 py-5">
-            <label>
-              <span className="mb-2 block text-sm font-black">Destination</span>
-              <input
-                className="h-12 w-full rounded-[8px] border border-[#172033]/15 px-3 outline-none focus:border-emerald-500"
-                placeholder="City or airport"
-              />
-            </label>
+        <section className="overflow-hidden rounded-[24px] border border-[#162132]/8 bg-white shadow-[0_30px_80px_rgba(22,33,50,.12)]">
+          <nav className="flex items-center justify-between border-b border-[#162132]/8 px-6 py-5">
+            <div>
+              <span className="text-[10px] font-black tracking-[.18em] text-[#5a46c7]">NORTHSTAR</span>
+              <h2 className="mt-1 text-xl font-black">People directory</h2>
+            </div>
+            <button className="rounded-xl bg-[#162132] px-4 py-2.5 text-xs font-black text-white" type="button">Invite teammate</button>
+          </nav>
 
-            <div className="grid gap-3 sm:grid-cols-3">
-              {["Flexible dates", "Direct flights", "Refundable"].map((label) => (
-                <button
-                  key={label}
-                  className="rounded-[8px] border border-[#172033]/10 bg-[#f8fafc] px-4 py-4 text-left text-sm font-black transition hover:border-emerald-500 hover:bg-emerald-50"
-                  type="button"
-                  aria-label={label}
-                >
-                  {label}
-                  <span className="mt-2 block text-xs font-medium leading-5 text-[#647084]">
-                    Narrows the search before results appear.
-                  </span>
+          <div className="p-6">
+            <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+              <label>
+                <span className="sr-only">Search people</span>
+                <input
+                  className="h-12 w-full rounded-xl border border-[#162132]/12 bg-[#f8fafc] px-4 text-sm outline-none transition focus:border-[#5a46c7]"
+                  placeholder="Search by name, role, or location"
+                  type="search"
+                />
+              </label>
+              <button className="h-12 rounded-xl border border-[#162132]/10 px-4 text-xs font-black" type="button">Sort: Recently active</button>
+            </div>
+
+            <div className="mt-5 flex flex-wrap gap-2" aria-label="Filter by team">
+              {filters.map((filter) => (
+                <button className="rounded-full border border-[#162132]/10 bg-[#f8fafc] px-4 py-2 text-xs font-bold transition hover:border-[#5a46c7] hover:bg-[#f0edff]" key={filter} type="button">
+                  {filter}
                 </button>
               ))}
             </div>
 
-            <div className="rounded-[8px] border border-[#172033]/10 bg-[#f8fafc] p-4">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <div className="text-sm font-black">Traveler details</div>
-                  <div className="mt-1 text-sm text-[#647084]">Add passenger names after selecting a fare.</div>
-                </div>
-                <button
-                  className="rounded-[8px] bg-[#172033] px-4 py-3 text-sm font-black text-white"
-                  type="button"
-                  aria-label="Continue to traveler details"
-                >
-                  Continue
-                </button>
-              </div>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label>
-                <span className="mb-2 block text-sm font-black">Promo code</span>
-                <input
-                  className="h-12 w-full rounded-[8px] border border-[#172033]/15 px-3 outline-none focus:border-emerald-500"
-                  placeholder="Optional"
-                />
-              </label>
-              <label>
-                <span className="mb-2 block text-sm font-black">Email receipt</span>
-                <input
-                  className="h-12 w-full rounded-[8px] border border-[#172033]/15 px-3 outline-none focus:border-emerald-500"
-                  placeholder="name@example.com"
-                  type="email"
-                />
-              </label>
+            <div className="mt-7 grid gap-4 sm:grid-cols-2">
+              {[
+                ["AM", "Aisha Mehta", "Product designer", "Bengaluru"],
+                ["RK", "Rohan Kapoor", "Frontend engineer", "Mumbai"],
+                ["SK", "Sara Khan", "Growth lead", "Delhi"],
+                ["VN", "Vikram Nair", "Operations manager", "Pune"],
+              ].map(([initials, name, role, city], index) => (
+                <article className="rounded-2xl border border-[#162132]/8 p-4" key={name}>
+                  <div className="flex items-center gap-3">
+                    <span className={`grid h-11 w-11 place-items-center rounded-xl text-xs font-black ${index % 2 ? "bg-[#e8f7ee] text-[#28764a]" : "bg-[#f0edff] text-[#5a46c7]"}`}>{initials}</span>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="truncate text-sm font-black">{name}</h3>
+                      <p className="mt-1 text-xs text-[#6c7685]">{role}</p>
+                    </div>
+                    <button aria-label={`Open profile for ${name}`} className="rounded-lg border border-[#162132]/10 px-3 py-2 text-xs font-black" type="button">View</button>
+                  </div>
+                  <div className="mt-4 flex justify-between border-t border-[#162132]/7 pt-3 text-[10px] font-bold text-[#8b94a1]">
+                    <span>{city}</span><span>Active today</span>
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
-      <script src="/widget.js" data-site-id="demo" async />
+      <Script src="/widget.js" data-site-id="northstar-demo" strategy="afterInteractive" />
     </main>
   );
 }

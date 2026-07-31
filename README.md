@@ -1,55 +1,78 @@
-# Saarthi × RailSeva
+# Saarthi
 
-A synchronized voice-guided train-booking demo built with Next.js, Bolna, and
-Cartesia. Saarthi calls the user, guides the RailSeva booking flow in English or
-Hindi, and operates the matching website controls through live webhook events.
+Saarthi is a framework-agnostic voice copilot for websites. A single script
+reads a compact semantic snapshot of the visible page, opens a Gemini Live
+voice session, and lets the user ask what the page does or where a control is.
+The resting interface is a small animated voice orb; answers are spoken rather
+than rendered as a transcript.
 
-## Features
+It is intentionally site-agnostic: there are no hand-authored flows, selectors,
+or domain-specific backend routes.
 
-- Bolna graph agent with a seven-node booking flow
-- Cartesia `sonic-3` voices: Devansh for English and Imran for Hindi
-- Automatic English/Hindi language switching
-- Outbound calls through Bolna's default Indian caller pool
-- Live `highlight_ui`, `fill_field`, and `click_element` tools over Server-Sent Events
-- Voice-driven form filling, train/class selection, and simulated checkout
-- Deep railway-themed ticket UI with synchronized booking progress
-- Call lifecycle webhook and payment event injection
-- Interactive fallback replay that requires no phone call
-- Consent, E.164 phone validation, and call cooldown
+## How it works
 
-## Environment
+1. `public/widget.js` observes visible headings, text, and interactive controls.
+2. `POST /api/realtime/session` mints a one-use, constrained Gemini token without exposing the API key.
+3. The browser streams microphone and assistant PCM audio over Gemini Live's WebSocket.
+4. The model can highlight or focus a visible control. Clicks and text entry
+   require explicit confirmation inside the widget.
 
-```bash
-BOLNA_API_KEY=
-BOLNA_AGENT_ID=
-PUBLIC_URL=https://your-deployment.example
-SAARTHI_TIME_ZONE=Asia/Kolkata
-SAARTHI_ALLOWED_ORIGINS=https://your-deployment.example
-```
+The snapshot omits input values and URL query strings. Saarthi refuses to fill
+password, file, or hidden inputs.
 
-`OPENAI_API_KEY` remains optional for the separate `/embed-test` Realtime widget.
-
-## Development
+## Run locally
 
 ```bash
 npm install
+cp .env.example .env.local
 npm run dev
 ```
 
-Update or create the production Bolna graph agent:
+Set `GEMINI_API_KEY` in `.env.local`, then open `/embed-test`.
 
-```bash
-npm run setup:bolna
+## Embed
+
+```html
+<script
+  src="https://your-saarthi.app/widget.js"
+  data-site-id="your-site"
+  async
+></script>
 ```
+
+Optional attributes:
+
+- `data-api-base`: API origin when it differs from the script origin
+- `data-accent`: widget accent color
+- `data-greeting`: initial prompt
+- `data-position`: `left` or `right`
+
+Set `SAARTHI_ALLOWED_ORIGINS` to a comma-separated production allowlist.
+
+## Chrome extension
+
+The ready-to-load Manifest V3 extension lives in [`extension/`](extension/).
+It is hardcoded to the public Saarthi demo endpoint, so demo users do not need
+to configure anything. Provider secrets are deliberately kept on the server;
+putting them in a Chrome extension would make them public and trivially
+extractable.
+
+See [`extension/README.md`](extension/README.md) for installation, architecture,
+API/technology details, safety behavior, and browser limitations.
+
+## Voice providers
+
+Gemini Live is the active browser voice and reasoning path. The long-lived
+Google key stays in the Next.js backend; the extension receives only a
+single-use token locked to Saarthi's model, prompt, voice, and page tools.
+
+Bolna was also checked against the configured account. Its official Web Call
+SDK is currently beta and requires account enablement plus an account-specific
+session-mint endpoint. The illustrative public endpoint returns `404`, so it is
+not presented as a working provider switch. `BOLNA_API_KEY` and
+`BOLNA_AGENT_ID` remain server-only placeholders for when Bolna enables it.
 
 ## Routes
 
-- `POST /api/bolna/call`: queues an outbound call
-- `GET /api/events`: streams browser synchronization events
-- `POST /api/events/inject`: pushes website events into a live graph call
-- `POST /api/webhooks/highlight`: receives `highlight_ui` tool calls
-- `POST /api/webhooks/ui-action`: receives `fill_field` and `click_element` tool calls
-- `POST /api/webhooks/bolna`: receives call lifecycle updates
-- `GET /api/health`: deployment health check
-
-The payment UI is simulated and never collects card details.
+- `POST /api/realtime/session` — creates a constrained Gemini Live session token
+- `GET /api/health` — minimal health response

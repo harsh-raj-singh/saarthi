@@ -1,62 +1,50 @@
-const ALLOWED_METHODS = "GET,POST,OPTIONS";
-const ALLOWED_HEADERS = "Content-Type,Authorization,X-Saarthi-Session";
+const METHODS = "POST,OPTIONS";
+const HEADERS = "Content-Type,X-Saarthi-Session";
 
-export function allowedOrigins() {
-  return (process.env.SAARTHI_ALLOWED_ORIGINS || "")
+function origins() {
+  return (process.env.SAARTHI_ALLOWED_ORIGINS ?? "")
     .split(",")
-    .map((origin) => origin.trim())
+    .map((value) => value.trim())
     .filter(Boolean);
 }
 
-export function corsHeaders(request?: Request): HeadersInit {
-  const origins = allowedOrigins();
-  const origin = request?.headers.get("origin");
-  const allowOrigin = origins.length
-    ? origin && origins.includes(origin)
-      ? origin
-      : "null"
-    : "*";
+function isExtensionOrigin(origin: string | null) {
+  return Boolean(origin && /^chrome-extension:\/\/[a-p]{32}$/.test(origin));
+}
 
-  return {
-    "Access-Control-Allow-Origin": allowOrigin,
-    "Access-Control-Allow-Methods": ALLOWED_METHODS,
-    "Access-Control-Allow-Headers": ALLOWED_HEADERS,
+function cors(request: Request): HeadersInit {
+  const allowed = origins();
+  const origin = request?.headers.get("origin");
+  const headers: Record<string, string> = {
+    "Access-Control-Allow-Methods": METHODS,
+    "Access-Control-Allow-Headers": HEADERS,
     "Access-Control-Max-Age": "86400",
     Vary: "Origin",
   };
-}
-
-export function withCors(headers?: HeadersInit, request?: Request): HeadersInit {
-  return {
-    ...corsHeaders(request),
-    ...(headers ?? {}),
-  };
-}
-
-export function json(data: unknown, init: ResponseInit = {}, request?: Request) {
-  return Response.json(data, {
-    ...init,
-    headers: withCors(init.headers, request),
-  });
-}
-
-export function optionsResponse(request?: Request) {
-  return new Response(null, {
-    status: 204,
-    headers: corsHeaders(request),
-  });
+  if (!allowed.length) headers["Access-Control-Allow-Origin"] = "*";
+  else if (origin && (allowed.includes(origin) || isExtensionOrigin(origin))) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  }
+  return headers;
 }
 
 export function isAllowedOrigin(request: Request) {
-  const origins = allowedOrigins();
-  if (!origins.length) {
-    return true;
-  }
-
+  const allowed = origins();
   const origin = request.headers.get("origin");
-  if (!origin) {
-    return true;
-  }
+  return !allowed.length || Boolean(origin && (allowed.includes(origin) || isExtensionOrigin(origin)));
+}
 
-  return origins.includes(origin);
+export function json(request: Request, data: unknown, init: ResponseInit = {}) {
+  return Response.json(data, {
+    ...init,
+    headers: { ...cors(request), ...init.headers },
+  });
+}
+
+export function withCors(request: Request, headers: HeadersInit = {}) {
+  return { ...cors(request), ...headers };
+}
+
+export function options(request: Request) {
+  return new Response(null, { status: 204, headers: cors(request) });
 }
